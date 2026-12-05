@@ -1,0 +1,6 @@
+# Local preview config (Claude Code), not part of the project
+.claude/
+
+# OS clutter
+.DS_Store
+Thumbs.db

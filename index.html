@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ECE8DF">
+  <title>AuraGif — your word, in the news</title>
+  <meta name="description" content="Type any word and get a looping GIF of newspaper articles where your word is highlighted. Five languages, runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ECE8DF'/%3E%3Crect x='4' y='11' width='24' height='13' fill='%23F4DF4E'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-weight='700' font-size='14' text-anchor='middle' fill='%231C1B17'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..800&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Poppins:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;600&family=Merriweather:ital,wght@0,400;0,900;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Archivo:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="evitement" href="#mot" data-i18n="evitement">Skip to the settings</a>
+
+  <header class="entete">
+    <a class="logo" href="./" aria-label="AuraGif"><mark>Aura</mark>Gif</a>
+    <p class="slogan" data-i18n="slogan">Type a word. Watch it make the news.</p>
+    <nav class="entete__outils">
+      <span class="invisible" id="langue-site-lib" data-i18n="site.langue">Site language</span>
+      <div class="choix choix--serre" id="langue-site" aria-labelledby="langue-site-lib"></div>
+      <a id="lien-source" class="lien-source" href="https://github.com/DevPresc/auragif" rel="noopener"><span data-i18n="site.source">Source code</span> <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="table">
+    <div class="col-scene">
+      <section class="scene" aria-label="Preview" data-i18n-aria="apercu.aria">
+        <div class="epreuve">
+          <div class="cadre" id="cadre">
+            <canvas id="apercu" role="img" aria-label="Animated preview"></canvas>
+            <span class="badge" id="badge-pause" hidden data-i18n="enpause">Paused — go ahead, read it</span>
+          </div>
+        </div>
+        <div class="lecteur">
+          <button type="button" id="lecture" class="lecteur__btn">Pause</button>
+          <input type="range" id="curseur" min="0" max="1" step="0.01" value="0" aria-label="Position in the animation" data-i18n-aria="curseur">
+          <span id="temps" class="lecteur__temps">0.0 / 0.0 s</span>
+        </div>
+      </section>
+
+      <div class="credits">
+        <p class="legende" data-i18n="legende">Tap the frame to freeze it: the sentences around your word are real.</p>
+        <div class="sources" id="sources"></div>
+      </div>
+    </div>
+
+    <section class="reglages" aria-label="Settings" data-i18n-aria="reglages.aria">
+      <div class="reglages__col">
+        <div class="champ">
+          <label class="lib" for="mot"><b>01</b><span data-i18n="mot.lib">Your word</span></label>
+          <input id="mot" class="saisie" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Aura">
+          <p class="aide" id="note-source" aria-live="polite" data-i18n="mot.aide">The text around it comes from Wikipedia.</p>
+        </div>
+
+        <div class="champ">
+          <span class="lib" id="langue-lib"><b>02</b><span data-i18n="langue.lib">Language of the articles</span></span>
+          <div class="choix" id="langue" aria-labelledby="langue-lib"></div>
+        </div>
+
+        <div class="champ champ--duo">
+          <div>
+            <span class="lib" id="rythme-lib"><b>03</b><span data-i18n="rythme.lib">Pace</span></span>
+            <div class="choix" id="rythme" aria-labelledby="rythme-lib"></div>
+          </div>
+          <div>
+            <span class="lib" id="effet-lib"><b>04</b><span data-i18n="effet.lib">Effect</span></span>
+            <div class="choix" id="effet" aria-labelledby="effet-lib" aria-describedby="effet-aide"></div>
+          </div>
+          <p class="aide aide--large" id="effet-aide" data-i18n="effet.aide">Phone: a filmed screen, bent at the edges.</p>
+        </div>
+
+        <div class="champ">
+          <span class="lib" id="style-lib"><b>05</b><span data-i18n="style.lib">Word style</span></span>
+          <div class="choix" id="style" aria-labelledby="style-lib"></div>
+        </div>
+      </div>
+
+      <div class="reglages__col">
+        <div class="champ">
+          <span class="lib" id="surl-lib"><b>06</b><span data-i18n="surl.lib">Highlighter</span></span>
+          <div class="nuancier">
+            <div class="nuancier__rang" id="surl" aria-labelledby="surl-lib"></div>
+            <label class="teinte teinte--perso" data-i18n-title="surl.perso" title="Custom highlighter colour">
+              <input type="color" id="surl-perso" aria-label="Custom highlighter colour" data-i18n-aria="surl.perso">
+              <span aria-hidden="true">+</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="champ">
+          <span class="lib" id="papier-lib"><b>07</b><span data-i18n="papier.lib">Paper</span></span>
+          <div class="choix" id="papier" aria-labelledby="papier-lib"></div>
+        </div>
+
+        <div class="champ champ--duo">
+          <div>
+            <span class="lib" id="format-lib"><b>08</b><span data-i18n="format.lib">Format</span></span>
+            <div class="choix" id="format" aria-labelledby="format-lib"></div>
+          </div>
+          <div>
+            <span class="lib" id="largeur-lib"><b>09</b><span data-i18n="largeur.lib">Width</span></span>
+            <div class="choix" id="largeur" aria-labelledby="largeur-lib"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="bouton bouton--principal" id="exporter">
+            <span id="exporter-lib">Export GIF</span><span aria-hidden="true">↓ .gif</span>
+          </button>
+          <div class="progression" id="progression" hidden><i></i></div>
+          <p class="statut" id="statut" role="status" aria-live="polite"></p>
+          <button type="button" class="bouton bouton--discret" id="melanger">
+            <span data-i18n="melanger">Shuffle the articles</span><span aria-hidden="true">↻</span>
+          </button>
+        </div>
+
+        <ul class="notes">
+          <li><b data-i18n="notes.t">Real sentences</b> <span data-i18n="notes.p">from Wikipedia, about your word.</span></li>
+          <li data-i18n="licence">Code: MIT licence.</li>
+          <li data-i18n="auteur">By Léo Rinaldi.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="sans-js">AuraGif needs JavaScript to draw the animation.</p></noscript>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/articles.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/sources.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/gif.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
