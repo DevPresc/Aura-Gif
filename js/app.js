@@ -23,26 +23,19 @@
   const MIN_ARTICLES = 7;
   const MAX_ARTICLES = 12;
   const ENCRE_SURL = '#151410';
-  const CLE_LANGUE = 'auragif-langue';
 
   function nettoyerMot(m) {
     return (m || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
   }
 
   const params = new URLSearchParams(location.search);
-  const langueNav = (navigator.language || 'en').slice(0, 2).toLowerCase();
-
-  let langueSauvee = null;
-  try { langueSauvee = localStorage.getItem(CLE_LANGUE); } catch (e) { langueSauvee = null; }
-  A.langueSite = A.TEXTES[langueSauvee] ? langueSauvee : langueNav === 'fr' ? 'fr' : 'en';
-
   const estLangue = function (l) { return A.LANGUES.some(function (x) { return x.id === l; }); };
   const parmi = function (liste, v, defaut) { return liste.indexOf(v) >= 0 ? v : defaut; };
   const surlParam = (params.get('surl') || '').replace('#', '');
 
   const etat = {
     mot: nettoyerMot(params.get('mot')) || 'Aura',
-    langue: estLangue(params.get('langue')) ? params.get('langue') : estLangue(langueNav) ? langueNav : 'en',
+    langue: estLangue(params.get('langue')) ? params.get('langue') : 'en',
     surl: /^[0-9a-f]{6}$/i.test(surlParam) ? '#' + surlParam.toUpperCase() : SURLIGNEURS[0].hex,
     style: parmi(STYLES_MOT, params.get('style'), 'lesdeux'),
     effet: parmi(EFFETS, params.get('effet'), 'net'),
@@ -535,7 +528,6 @@
     function (v) {
       A.langueSite = v;
       appliquerLangueSite();
-      try { localStorage.setItem(CLE_LANGUE, v); } catch (e) { return; }
     }
   );
 
